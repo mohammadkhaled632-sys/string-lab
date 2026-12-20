@@ -3,35 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StringLab - Account</title>
+  <title>StringLab</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-    .card { width: 100%; max-width: 420px; background: #1e293b; padding: 24px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-    h1 { margin: 0 0 12px; font-size: 1.35rem; }
+    .card { width: 100%; max-width: 440px; background: #1e293b; padding: 24px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    h1 { margin: 0; font-size: 1.3rem; }
     .msg { background: #334155; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: .9rem; }
     label { display: block; margin: 10px 0 4px; font-size: .85rem; color: #cbd5e1; }
     input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
     button { width: 100%; margin-top: 16px; padding: 11px; border: 0; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: .85rem; }
+    a { color: #7dd3fc; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>{{ title | default('StringLab') }}</h1>
-    {% if error %}
-      <div class="msg">{{ error }}</div>
-    {% endif %}
+    <div class="top">
+      <h1>StringLab</h1>
+      <a href="?lang={{ 'en' if (lang | default('ar')) == 'ar' else 'ar' }}">
+        {{ 'English' if (lang | default('ar')) == 'ar' else 'العربية' }}
+      </a>
+    </div>
+
     {% if message %}
       <div class="msg">{{ message }}</div>
     {% endif %}
+
+    {% set current_view = view | default('login') %}
     <form method="post">
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" required value="{{ email | default('') }}">
-      {% if mode | default('login') != 'forgot' %}
-        <label for="password">Password</label>
+      <input type="hidden" name="csrf" value="{{ csrf | default('') }}">
+      <input type="hidden" name="lang" value="{{ lang | default('ar') }}">
+
+      {% if current_view == 'register' %}
+        <label for="name">{{ t.name | default('Name') }}</label>
+        <input id="name" name="name" type="text" required value="{{ values.name | default('') }}">
+      {% endif %}
+
+      {% if current_view != 'reset' %}
+        <label for="email">{{ t.email | default('Email') }}</label>
+        <input id="email" name="email" type="email" required value="{{ values.email | default('') }}">
+      {% endif %}
+
+      {% if current_view in ['login', 'register', 'reset'] %}
+        <label for="password">{{ t.password | default('Password') }}</label>
         <input id="password" name="password" type="password" required>
       {% endif %}
-      <button type="submit">{{ submit_label | default('Continue') }}</button>
+
+      {% if current_view in ['register', 'reset'] %}
+        <label for="confirmation">{{ t.confirmation | default('Confirm password') }}</label>
+        <input id="confirmation" name="confirmation" type="password" required>
+      {% endif %}
+
+      <button type="submit">
+        {% if current_view == 'register' %}
+          {{ t.register | default('Create account') }}
+        {% elif current_view == 'forgot' %}
+          {{ t.send | default('Send reset link') }}
+        {% elif current_view == 'reset' %}
+          {{ t.reset | default('Reset password') }}
+        {% else %}
+          {{ t.login | default('Sign in') }}
+        {% endif %}
+      </button>
     </form>
+
+    <div class="links">
+      <a href="/auth/login?lang={{ lang | default('ar') }}">{{ t.login | default('Login') }}</a>
+      <a href="/auth/register?lang={{ lang | default('ar') }}">{{ t.register | default('Register') }}</a>
+      <a href="/auth/forgot?lang={{ lang | default('ar') }}">{{ t.forgot | default('Forgot password?') }}</a>
+    </div>
   </div>
 </body>
 </html>
