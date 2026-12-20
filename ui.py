@@ -2,7 +2,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from security import csrf_value, set_cookie
+from security import CSRF_COOKIE, CSRF_TTL, TOKEN, csrf_value, set_cookie, token
 
 BASE = Path(__file__).resolve().parent
 templates = Environment(loader=FileSystemLoader(BASE / "templates"), autoescape=select_autoescape())
@@ -51,13 +51,19 @@ def page(request, view, status=200, message=None, values=None, counts=None):
     from fastapi.responses import HTMLResponse
     language = selected_language(request)
     labels = {key: pair[language == "ar"] for key, pair in MESSAGES.items()}
-    response = HTMLResponse(status_code=status)
-    csrf = csrf_value(request, response)
-    set_cookie(response, "stinglab_lang", language, 31536000)
+  rendered = HTMLResponse(status_code=status)
+    csrf = csrf_value(request, rendered)
+    set_cookie(rendered, "stringlab_lang", language, 31536000)
     html = templates.get_template("account.html").render(
-        view=view, lang=language, t=labels, csrf=csrf, message=labels.get(message),
-        values=values or {}, user=getattr(request.state, "user", None), counts=counts or {},
+        view=view,
+        lang=language,
+        t=labels,
+        csrf=csrf,
+        message=labels.get(message),
+        values=values or {},
+        user=getattr(request.state, "user", None),
+        counts=counts or {},
     )
-    rendered = HTMLResponse(html, status_code=status)
-    rendered.raw_headers.extend((key, value) for key, value in response.raw_headers if key == b"set-cookie")
+    rendered.body = html.encode("utf-8")
+    rendered.headers["content-length"] = str(len(rendered.body))
     return rendered
