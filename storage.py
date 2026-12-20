@@ -25,13 +25,11 @@ def database_url():
     except Exception:
         raise RuntimeError("Invalid DATABASE_URL.") from None
     if url.get_backend_name() in {"postgresql", "postgres"}:
-        url = url.set(drivername="postgresql+psycopg")
-        if PRODUCTION and url.query.get("sslmode") not in {"verify-full", "verify-ca", "require"}:
-        url = url.update_query_dict({"sslmode": "require"})
-        return url
-    if not PRODUCTION and url.get_backend_name() == "sqlite":
-        return url
-    raise RuntimeError("PostgreSQL is required in production.")
+            url = url.set(drivername="postgresql+psycopg")
+            return url
+        if not PRODUCTION and url.get_backend_name() == "sqlite":
+            return url
+        raise RuntimeError("PostgreSQL is required in production.")
 
 
 def database_engine():
