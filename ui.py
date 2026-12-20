@@ -47,7 +47,7 @@ def selected_language(request):
     return "ar"
 
 
-    def page(request, view, status=200, message=None, values=None, counts=None):
+def page(request, view, status=200, message=None, values=None, counts=None):
     from fastapi.responses import HTMLResponse
     language = selected_language(request)
     labels = {key: pair[language == "ar"] for key, pair in MESSAGES.items()}
