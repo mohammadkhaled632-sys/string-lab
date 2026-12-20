@@ -33,12 +33,13 @@ def database_url():
 
 
 def database_engine():
-    url = database_url()
-    kwargs = {"connect_args": {"connect_timeout": 8}} if url.get_backend_name() == "postgresql" else {}
-    engine = create_engine(url, pool_pre_ping=True, hide_parameters=True, **kwargs)
-    if url.get_backend_name() == "sqlite":
-        event.listen(engine, "connect", activate_sqlite_foreign_keys)
-    return engine
+        url = database_url()
+        if url is None:
+            raise RuntimeError("DATABASE_URL resolved to None.")
+        backend = url.get_backend_name()
+        kwargs = {"connect_args": {"connect_timeout": 8}} if backend == "postgresql" else {}
+        engine = create_engine(url, pool_pre_ping=True, hide_parameters=True, **kwargs)
+        return engine
 
 
 def activate_sqlite_foreign_keys(connection, _record):
