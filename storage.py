@@ -27,7 +27,7 @@ def database_url():
     if url.get_backend_name() in {"postgresql", "postgres"}:
             url = url.set(drivername="postgresql+psycopg")
             return url
-        if not PRODUCTION and url.get_backend_name() == "sqlite":
+    if not PRODUCTION and url.get_backend_name() == "sqlite":
             return url
         raise RuntimeError("PostgreSQL is required in production.")
 
