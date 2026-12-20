@@ -90,7 +90,8 @@ async def authorize(request, call_next):
 async def protect(request, call_next):
     try:
         response = await authorize(request, call_next)
-    except SQLAlchemyError:
+    except SQLAlchemyError as exc:
+        print("DB_ERROR:", repr(exc), flush=True)
         response = error(503, "Database service unavailable.")
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "same-origin"
