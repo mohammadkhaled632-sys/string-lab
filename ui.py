@@ -47,16 +47,16 @@ def selected_language(request):
     return "ar"
 
 
-def page(request, view, status=200, message=None, values=None, counts=None):
+    def page(request, view, status=200, message=None, values=None, counts=None):
     from fastapi.responses import HTMLResponse
     language = selected_language(request)
     labels = {key: pair[language == "ar"] for key, pair in MESSAGES.items()}
-  rendered = HTMLResponse(status_code=status)
+    rendered = HTMLResponse(status_code=status)
     csrf = csrf_value(request, rendered)
     set_cookie(rendered, "stringlab_lang", language, 31536000)
     html = templates.get_template("account.html").render(
-        view=view,
-        lang=language,
+    view=view,
+    lang=language,
         t=labels,
         csrf=csrf,
         message=labels.get(message),
