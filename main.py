@@ -95,7 +95,6 @@ async def protect(request, call_next):
     print("PROTECT_503_DEBUG:", repr(exc), flush=True)
     traceback.print_exc()
     response = error(503, "Database service unavailable.")
-        response = error(503, "Database service unavailable.")
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
