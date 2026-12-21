@@ -36,8 +36,45 @@ def database_url():
 
 def database_engine():
     url = database_url()
-    kwargs = {"connect_args": {"connect_timeout": 8}} if url.get_backend_name() == "postgresql" else {}
-    engine = create_engine(url, pool_pre_ping=True, hide_parameters=True, **kwargs)
+    if url.get_backend_name() == "postgresql":
+        connect_args = {"connect_timeout": 8}
+        sslrootcert = os.getenv("DB_SSLROOTCERT") or os.getenv("PGSSLROOTCERT")
+        query = dict(url.query)
+
+        if sslrootcert:
+            connect_args["sslrootcert"] = sslrootcert
+            query.pop("sslrootcert", None)
+            url = url.set(query=query)
+
+        engine = create_engine(
+            url,
+            pool_pre_ping=True,
+            hide_parameters=True,
+            connect_args=connect_args,
+        )
+
+        # Fallback لبيئات Render التي تفتقر إلى /opt/render/postgresql/root.crt عند verify-full
+        if PRODUCTION and query.get("sslmode") == "verify-full" and not sslrootcert:
+            try:
+                with engine.connect():
+                    pass
+            except Exception as exc:
+                msg = str(exc)
+                if "root.crt" in msg and "does not exist" in msg:
+                    fallback_query = dict(query)
+                    fallback_query["sslmode"] = "require"
+                    fallback_url = url.set(query=fallback_query)
+                    engine.dispose()
+                    return create_engine(
+                        fallback_url,
+                        pool_pre_ping=True,
+                        hide_parameters=True,
+                        connect_args=connect_args,
+                    )
+                raise
+        return engine
+
+    engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
     if url.get_backend_name() == "sqlite":
         event.listen(engine, "connect", activate_sqlite_foreign_keys)
     return engine
