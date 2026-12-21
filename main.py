@@ -91,11 +91,10 @@ async def protect(request, call_next):
     try:
         response = await authorize(request, call_next)
     except SQLAlchemyError as exc:
-    import traceback
-    print("PROTECT_503_DEBUG:", repr(exc), flush=True)
-    traceback.print_exc()
-    response = error(503, "Database service unavailable.")
-    response.headers["Cache-Control"] = "no-store"
+        import traceback
+        print("PROTECT_503_DEBUG:", repr(exc), flush=True)
+        traceback.print_exc()
+        response = error(503, "Database service unavailable.")
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
