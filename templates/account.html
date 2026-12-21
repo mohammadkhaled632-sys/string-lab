@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t[view] }} | StingLab</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  {% if view == 'reset' %}<script src="/static/reset.js" defer></script>{% endif %}
+</head>
+<body>
+  <main class="account card">
+    <header class="account-header">
+      <div class="brand"><span class="logo" aria-hidden="true">🛡</span><span>StingLab</span></div>
+      <nav aria-label="{{ 'اللغة' if lang == 'ar' else 'Language' }}">
+        {% set path = '/auth/' + view if view in ['login','register','forgot','reset'] else '/' + view %}
+        <a class="btn" href="{{ path }}?lang={{ 'en' if lang == 'ar' else 'ar' }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}">{{ 'English' if lang == 'ar' else 'العربية' }}</a>
+      </nav>
+    </header>
+    <h1>{{ t[view] }}</h1>
+    {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+    {% if view in ['profile','admin'] %}
+      {% if view == 'profile' %}
+        <dl><dt>{{ t.name }}</dt><dd>{{ user.name }}</dd><dt>{{ t.email }}</dt><dd dir="ltr">{{ user.email }}</dd>
+          <dt>{{ t.role }}</dt><dd>{{ t.admin_role if user.role == 'admin' else t.student }}</dd></dl>
+      {% else %}
+        <dl><dt>{{ t.students }}</dt><dd>{{ counts.get('student', 0) }}</dd><dt>{{ t.admins }}</dt><dd>{{ counts.get('admin', 0) }}</dd></dl>
+      {% endif %}
+      <div class="actions">
+        <a class="btn" href="/">{{ t.training }}</a>
+        {% if view == 'profile' and user.role == 'admin' %}<a class="btn" href="/admin">{{ t.admin }}</a>{% endif %}
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lang" value="{{ lang }}">
+          <button class="btn" type="submit">{{ t.logout }}</button>
+        </form>
+      </div>
+    {% else %}
+      <form class="account-form" action="/auth/{{ view }}" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lang" value="{{ lang }}">
+        {% if view == 'register' %}<label>{{ t.name }}<input name="name" autocomplete="name" maxlength="120" required value="{{ values.get('name','') }}"></label>{% endif %}
+        {% if view != 'reset' %}<label>{{ t.email }}<input name="email" type="email" dir="ltr" autocomplete="{{ 'username' if view in ['login','register'] else 'email' }}" maxlength="254" required value="{{ values.get('email','') }}"></label>{% endif %}
+        {% if view == 'reset' %}<input name="token" id="reset-token" type="hidden" value="{{ values.get('token','') }}">{% endif %}
+        {% if view != 'forgot' %}
+          <label>{{ t.password }}<input name="password" type="password" autocomplete="{{ 'current-password' if view == 'login' else 'new-password' }}" maxlength="128" {% if view != 'login' %}minlength="12" aria-describedby="password-hint"{% endif %} required></label>
+        {% endif %}
+        {% if view in ['register','reset'] %}
+          <small id="password-hint">{{ t.password_hint }}</small>
+          <label>{{ t.confirmation }}<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+        {% endif %}
+        <button class="btn primary" type="submit">{{ t.send if view == 'forgot' else t[view] }}</button>
+      </form>
+      <footer class="actions">
+        {% if view != 'login' %}<a href="/auth/login?lang={{ lang }}">{{ t.login }}</a>{% endif %}
+        {% if view == 'login' %}<a href="/auth/register?lang={{ lang }}">{{ t.register }}</a>{% endif %}
+        {% if view != 'forgot' %}<a href="/auth/forgot?lang={{ lang }}">{{ t.forgot }}</a>{% endif %}
+      </footer>
+    {% endif %}
+  </main>
+</body>
+</html>

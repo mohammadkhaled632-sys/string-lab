@@ -1,0 +1,19 @@
+import os
+import uvicorn
+
+
+def main() -> None:
+    os.environ["APP_ENV"] = "development"
+    os.environ["APP_ORIGIN"] = "http://127.0.0.1:8000"
+    os.environ.setdefault("DATABASE_URL", "sqlite:///./stinglab_local.db")
+
+    uvicorn.run(
+        "main:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=False,
+    )
+
+
+if __name__ == "__main__":
+    main()
